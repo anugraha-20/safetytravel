@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Safe route finder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet (OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f9;
+    }
+
+    h2 {
+      background-color: #6a1b9a;
+      color: white;
+      padding: 15px;
+      margin: 0;
+    }
+
+    .controls {
+      margin: 15px;
+    }
+
+    input {
+      padding: 10px;
+      margin: 5px;
+      width: 200px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .route-btn {
+      background-color: #6a1b9a;
+      color: white;
+    }
+
+    .sos-btn {
+      background-color: red;
+      color: white;
+    }
+
+    #map {
+      height: 500px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .info {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>🌐 Nirbhaya</h2>
+
+  <div class="controls">
+    <input type="text" id="source" placeholder="Enter Source (lat,lng)">
+    <input type="text" id="destination" placeholder="Enter Destination (lat,lng)">
+    <button class="route-btn" onclick="findRoute()">Find Safe Route</button>
+    <button class="sos-btn" onclick="callSOS()">🚨 SOS</button>
+  </div>
+
+  <div id="map"></div>
+  <div class="info" id="routeInfo"></div>
+
+  <script>
+    let map;
+    let routeLine;
+
+    function initMap() {
+      map = L.map('map').setView([10.8505, 76.2711], 7); // Kerala
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+    }
+
+    window.onload = initMap;
+
+    function findRoute() {
+      const source = document.getElementById("source").value;
+      const destination = document.getElementById("destination").value;
+
+      if (!source || !destination) {
+        alert("Enter coordinates like: 11.2588,75.7804");
+        return;
+      }
+
+      const src = source.split(",");
+      const dest = destination.split(",");
+
+      const srcLatLng = [parseFloat(src[0]), parseFloat(src[1])];
+      const destLatLng = [parseFloat(dest[0]), parseFloat(dest[1])];
+
+      // Remove previous route if exists
+      if (routeLine) {
+        map.removeLayer(routeLine);
+      }
+
+      // Draw simple straight line (demo safe route)
+      routeLine = L.polyline([srcLatLng, destLatLng], {
+        color: "#6a1b9a",
+        weight: 6
+      }).addTo(map);
+
+      // Add markers
+      L.marker(srcLatLng).addTo(map).bindPopup("Source").openPopup();
+      L.marker(destLatLng).addTo(map).bindPopup("Destination");
+
+      // Zoom to fit
+      map.fitBounds([srcLatLng, destLatLng]);
+
+      // Calculate distance (approx)
+      const distance = map.distance(srcLatLng, destLatLng) / 1000;
+
+      document.getElementById("routeInfo").innerHTML =
+        "✅ Route Generated | Distance: " + distance.toFixed(2) + " km";
+    }
+
+    function callSOS() {
+      window.location.href = "tel:112";
+    }
+  </script>
+
+</body>
+</html>
